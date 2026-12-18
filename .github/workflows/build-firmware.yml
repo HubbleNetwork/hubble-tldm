@@ -122,7 +122,11 @@ jobs:
 
   build-ti-zephyr:
     needs: setup-matrix
-    runs-on: ubuntu-latest
+    # The TI fork is on Zephyr 3.7.0, whose FindZephyr-sdk.cmake fails under
+    # CMake 4 ("Unknown arguments specified"). ubuntu-latest is now 26.04 with
+    # CMake 4.x; 24.04 still ships CMake 3.x. Move back to ubuntu-latest once
+    # the TI fork is on a Zephyr release that supports CMake 4.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
