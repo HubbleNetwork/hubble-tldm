@@ -36,7 +36,7 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate md.json build fields
         run: |
@@ -78,14 +78,14 @@ jobs:
       matrix:
         board: ${{ fromJSON(needs.setup-matrix.outputs.matrix)['zephyr'] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
 
-      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+      - uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
         with:
           app-path: hubble-demo-app
           base-path: firmware/zephyr
@@ -113,7 +113,7 @@ jobs:
         run: python .github/scripts/verify-firmware-elf.py "$ARTIFACT"
 
       - name: Upload ELF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-elfs-${{ matrix.board.key }}
           path: ${{ matrix.board.artifact }}
@@ -122,15 +122,19 @@ jobs:
 
   build-ti-zephyr:
     needs: setup-matrix
-    runs-on: ubuntu-latest
+    # The TI fork is on Zephyr 3.7.0, whose FindZephyr-sdk.cmake fails under
+    # CMake 4 ("Unknown arguments specified"). ubuntu-latest is now 26.04 with
+    # CMake 4.x; 24.04 still ships CMake 3.x. Move back to ubuntu-latest once
+    # the TI fork is on a Zephyr release that supports CMake 4.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         board: ${{ fromJSON(needs.setup-matrix.outputs.matrix)['ti-zephyr'] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: pip
@@ -140,7 +144,7 @@ jobs:
       - name: Install TI workspace Python requirements
         run: pip install -r firmware/ti-zephyr/hubble-demo-app/requirements.txt
 
-      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+      - uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
         with:
           app-path: hubble-demo-app
           base-path: firmware/ti-zephyr
@@ -162,7 +166,7 @@ jobs:
         run: python .github/scripts/verify-firmware-elf.py "$ARTIFACT"
 
       - name: Upload ELF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-elfs-${{ matrix.board.key }}
           path: ${{ matrix.board.artifact }}
@@ -177,14 +181,14 @@ jobs:
       matrix:
         board: ${{ fromJSON(needs.setup-matrix.outputs.matrix)['sat-zephyr'] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
 
-      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+      - uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
         with:
           app-path: hubble-sat-app
           base-path: firmware/sat-zephyr
@@ -214,7 +218,7 @@ jobs:
         run: python .github/scripts/verify-firmware-elf.py "$ARTIFACT"
 
       - name: Upload ELF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-elfs-${{ matrix.board.key }}
           path: ${{ matrix.board.artifact }}
@@ -237,7 +241,7 @@ jobs:
       matrix:
         board: ${{ fromJSON(needs.setup-matrix.outputs.matrix)['sat-freertos-ti'] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check out the Hubble Device SDK
         working-directory: firmware/sat-freertos-ti
@@ -264,7 +268,7 @@ jobs:
           python3 .github/scripts/verify-firmware-elf.py "$ARTIFACT"
 
       - name: Upload ELF
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-elfs-${{ matrix.board.key }}
           path: ${{ matrix.board.artifact }}
@@ -284,7 +288,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The image's entrypoint sources export.sh, but Actions bypasses the
       # entrypoint in container jobs, so each step sources it itself.
@@ -324,7 +328,7 @@ jobs:
           python .github/scripts/verify-firmware-elf.py "$ARTIFACT"
 
       - name: Upload ELF and image
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-elfs-${{ matrix.board.key }}
           path: |
@@ -341,10 +345,10 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download all firmware ELFs into merge/
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: merge
           pattern: firmware-elfs-*
@@ -377,7 +381,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Create or update PR
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: automated/firmware-build-${{ github.run_id }}
           title: "chore(merge): rebuild firmware ELFs"
